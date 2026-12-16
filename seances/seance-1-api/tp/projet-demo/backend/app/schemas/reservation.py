@@ -8,21 +8,29 @@ class ReservationCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     item_id: int = Field(ge=1)
+    borrower_id: int = Field(ge=1)  # TODO séance 5 : viendra du jeton
     date_debut: date
     date_fin: date
 
     @model_validator(mode="after")
-    def validate_dates(self):
+    def validate_dates(self) -> "ReservationCreate":
         if self.date_fin <= self.date_debut:
             raise ValueError("date_fin doit être strictement supérieure à date_debut")
         return self
 
 
-class ReservationRead(BaseModel):
+class ReservationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    statut: Literal["annulee"]
+
+
+class ReservationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
-    item_id: int = Field(ge=1)
+    item_id: int
+    borrower_id: int
     date_debut: date
     date_fin: date
-    statut: Literal["active", "annulee"]
+    statut: Literal["active", "annulee", "terminee"]

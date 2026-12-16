@@ -1,3 +1,22 @@
+# --- Secrets : les vraies valeurs de configuration ---
+.env
+.env.*
+!.env.example
+
+# --- Caches Python ---
 __pycache__/
 *.py[cod]
+
+# --- Cache pytest ---
+.pytest_cache/
+
+# --- Environnements virtuels ---
+.venv/
+venv/
+env/
+
+# --- Éditeurs et système ---
+.idea/
+.vscode/
 .DS_Store
+Thumbs.db
