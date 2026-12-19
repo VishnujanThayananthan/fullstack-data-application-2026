@@ -17,6 +17,12 @@ class ItemService:
             raise RessourceIntrouvable(f"Item {item_id} introuvable")
         return item
 
+    def get_with_reputation(self, item_id: int) -> Item:
+        item = self.items.get_with_reputation(item_id)
+        if item is None:
+            raise RessourceIntrouvable(f"Item {item_id} introuvable")
+        return item
+
     def list(
         self,
         *,

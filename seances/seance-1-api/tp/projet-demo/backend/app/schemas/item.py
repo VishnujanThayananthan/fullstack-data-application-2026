@@ -31,3 +31,7 @@ class ItemRead(BaseModel):
     disponible: bool
     owner: UserSummary
 
+
+class ItemDetail(ItemRead):
+    note_moyenne: float | None
+    nombre_avis: int

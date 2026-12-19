@@ -158,3 +158,65 @@ def test_ac_02_7_depot_sur_une_reservation_inexistante_refuse(
 
     assert response.status_code == 404
     assert list(db.scalars(select(Avis))) == []
+
+
+# --- Étape 4 : réputation calculée à la lecture de l'annonce -----------------
+
+
+def test_ac_03_1_annonce_affiche_moyenne_et_nombre_avis(
+    client: TestClient, db: Session, item_velo: Item, resa_terminee: Reservation
+) -> None:
+    autre_reservation = Reservation(
+        item_id=item_velo.id,
+        borrower_id=resa_terminee.borrower_id,
+        date_debut=date(2026, 9, 6),
+        date_fin=date(2026, 9, 10),
+        statut="terminee",
+    )
+    db.add(autre_reservation)
+    db.flush()
+    db.add_all(
+        [
+            Avis(reservation_id=resa_terminee.id, note=5),
+            Avis(reservation_id=autre_reservation.id, note=3),
+        ]
+    )
+    db.flush()
+
+    response = client.get(f"/items/{item_velo.id}")
+
+    assert response.status_code == 200
+    assert response.json()["note_moyenne"] == 4.0
+    assert response.json()["nombre_avis"] == 2
+
+
+def test_ac_03_2_annonce_sans_avis_indique_absence_sans_moyenne(
+    client: TestClient, item_velo: Item
+) -> None:
+    response = client.get(f"/items/{item_velo.id}")
+
+    assert response.status_code == 200
+    assert response.json()["note_moyenne"] is None
+    assert response.json()["nombre_avis"] == 0
+
+
+def test_ac_03_3_annonce_reflete_avis_nouvellement_cree(
+    client_bob: TestClient, item_velo: Item, resa_terminee: Reservation
+) -> None:
+    creation = client_bob.post(
+        f"/reservations/{resa_terminee.id}/avis",
+        json={"note": 5},
+    )
+    lecture = client_bob.get(f"/items/{item_velo.id}")
+
+    assert creation.status_code == 201
+    assert lecture.status_code == 200
+    assert lecture.json()["note_moyenne"] == 5.0
+    assert lecture.json()["nombre_avis"] == 1
+
+
+def test_liste_items_ne_contient_pas_nombre_avis(client: TestClient, item_velo: Item) -> None:
+    response = client.get("/items")
+
+    assert response.status_code == 200
+    assert "nombre_avis" not in response.json()[0]

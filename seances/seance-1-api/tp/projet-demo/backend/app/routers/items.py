@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbSession
 from app.models.item import Item
 from app.repositories.item import ItemRepository
 from app.repositories.user import UserRepository
-from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
+from app.schemas.item import ItemCreate, ItemDetail, ItemRead, ItemUpdate
 from app.services.item import ItemService
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -35,9 +35,9 @@ def list_items(
     return service.list(skip=skip, limit=limit, q=q, disponible=disponible)
 
 
-@router.get("/{item_id}", response_model=ItemRead)
+@router.get("/{item_id}", response_model=ItemDetail)
 def get_item(item_id: int, service: ItemServiceDep) -> Item:
-    return service.get(item_id)
+    return service.get_with_reputation(item_id)
 
 
 @router.patch("/{item_id}", response_model=ItemRead)
