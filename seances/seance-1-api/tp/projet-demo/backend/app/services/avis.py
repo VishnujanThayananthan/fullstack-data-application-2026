@@ -2,7 +2,7 @@ from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.avis import Avis
 from app.repositories.avis import AvisRepository
 from app.repositories.reservation import ReservationRepository
-
+from sqlalchemy.exc import IntegrityError
 
 class AvisService:
     def __init__(self, avis: AvisRepository, reservations: ReservationRepository) -> None:
@@ -21,7 +21,10 @@ class AvisService:
             raise ConflitMetier("Le prêt n'est pas terminé : impossible de laisser un avis")
         if self.avis.get_par_reservation(reservation_id) is not None:
             raise ConflitMetier("Vous avez déjà laissé un avis pour ce prêt")
-        # La contrainte uq_avis_reservation_id protège aussi contre deux envois simultanés.
-        return self.avis.add(
-            Avis(reservation_id=reservation_id, note=note, commentaire=commentaire)
-        )
+        try:
+            return self.avis.add(
+                Avis(reservation_id=reservation_id, note=note, commentaire=commentaire)
+            )
+        except IntegrityError:
+            # Deux envois simultanés : la contrainte uq_avis_reservation_id a bloqué le second
+            raise ConflitMetier("Vous avez déjà laissé un avis pour ce prêt") from None
