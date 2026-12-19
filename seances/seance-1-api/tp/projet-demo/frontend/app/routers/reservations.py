@@ -58,3 +58,53 @@ def changer_statut(
             status_code=409,
         )
     return RedirectResponse(f"/items/{item_id}?annulation=ok", status_code=303)
+
+
+@router.post("/reservations/{reservation_id}/cloture")
+def cloturer(
+    request: Request,
+    reservation_id: int,
+    token: Token,
+    item_id: Annotated[int, Form()],
+) -> Response:
+    try:
+        api_client.cloturer_reservation(token, reservation_id)
+    except ApiError as exc:
+        if exc.status_code not in (403, 409, 422):
+            raise
+        return render_detail(
+            request,
+            item_id,
+            token,
+            {"erreurs": exc.messages()},
+            status_code=exc.status_code,
+        )
+    return RedirectResponse(f"/items/{item_id}?cloture=ok", status_code=303)
+
+
+@router.post("/reservations/{reservation_id}/avis")
+def deposer_avis(
+    request: Request,
+    reservation_id: int,
+    token: Token,
+    item_id: Annotated[int, Form()],
+    note: Annotated[int, Form()],
+    commentaire: Annotated[str | None, Form()] = None,
+) -> Response:
+    commentaire = commentaire or None
+    try:
+        api_client.creer_avis(token, reservation_id, note, commentaire)
+    except ApiError as exc:
+        if exc.status_code not in (403, 409, 422):
+            raise
+        return render_detail(
+            request,
+            item_id,
+            token,
+            {
+                "erreurs": exc.messages(),
+                "saisie_avis": {"note": note, "commentaire": commentaire},
+            },
+            status_code=exc.status_code,
+        )
+    return RedirectResponse(f"/items/{item_id}?avis=ok", status_code=303)
