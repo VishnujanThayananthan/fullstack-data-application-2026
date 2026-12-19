@@ -9,6 +9,8 @@
 <p>{{ item.description or "Pas de description." }}</p>
 
 <dl>
+  <dt>Catégorie</dt>
+  <dd>{{ item.categorie|capitalize }}</dd>
   <dt>Tarif</dt>
   <dd>{{ item.tarif_jour }} € / jour</dd>
   <dt>Statut</dt>

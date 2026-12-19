@@ -9,6 +9,8 @@ from app.templating import templates
 
 router = APIRouter()
 
+CATEGORIES = ("bricolage", "sport", "high-tech", "cuisine", "jardin", "autre")
+
 
 def render_detail(
     request: Request,
@@ -27,14 +29,25 @@ def render_detail(
 
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request) -> HTMLResponse:
-    items = api_client.list_items()
-    return templates.TemplateResponse(request, "items/list.html", {"items": items})
+def list_items_page(request: Request, categorie: str | None = None) -> HTMLResponse:
+    categorie = categorie or None
+    items = api_client.list_items(categorie=categorie)
+    return templates.TemplateResponse(
+        request,
+        "items/list.html",
+        {
+            "items": items,
+            "categories": CATEGORIES,
+            "categorie_active": categorie,
+        },
+    )
 
 
 @router.get("/items/new", response_class=HTMLResponse)
 def new_item_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "items/form.html", {})
+    return templates.TemplateResponse(
+        request, "items/form.html", {"categories": CATEGORIES}
+    )
 
 
 @router.post("/items")
@@ -43,12 +56,14 @@ def create_item(
     token: Token,
     titre: Annotated[str, Form()],
     tarif_jour: Annotated[float, Form()],
+    categorie: Annotated[str, Form()],
     description: Annotated[str, Form()] = "",
     disponible: Annotated[bool, Form()] = False,
 ) -> Response:
     data: dict[str, Any] = {
         "titre": titre,
         "description": description or None,
+        "categorie": categorie,
         "tarif_jour": tarif_jour,
         "disponible": disponible,
     }
@@ -60,7 +75,11 @@ def create_item(
         return templates.TemplateResponse(
             request,
             "items/form.html",
-            {"erreurs": exc.messages(), "saisie": data},
+            {
+                "erreurs": exc.messages(),
+                "saisie": data,
+                "categories": CATEGORIES,
+            },
             status_code=422,
         )
     return RedirectResponse(f"/items/{item['id']}", status_code=303)
