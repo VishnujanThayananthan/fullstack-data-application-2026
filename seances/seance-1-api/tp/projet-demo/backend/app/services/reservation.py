@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.core.exceptions import ConflitMetier, RessourceIntrouvable
+from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.reservation import Reservation
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
@@ -48,10 +48,22 @@ class ReservationService:
                 statut="active",
             )
         )
-
-    def annuler(self, reservation_id: int) -> Reservation:
+    def annuler(self, reservation_id: int, *, current_user_id: int) -> Reservation:
         reservation = self.get(reservation_id)
+        if current_user_id not in (reservation.borrower_id, reservation.item.owner_id):
+            raise AccesRefuse("Vous ne pouvez pas annuler cette réservation")
         if reservation.statut != "active":
             raise ConflitMetier("Cette réservation est déjà annulée ou terminée")
         reservation.statut = "annulee"
+        return self.reservations.save(reservation)
+
+
+    def cloturer(self, reservation_id: int, *, current_user_id: int) -> Reservation:
+        """Le propriétaire du matériel marque une réservation active comme terminée."""
+        reservation = self.get(reservation_id)  # 404 si elle n'existe pas
+        if reservation.item.owner_id != current_user_id:
+            raise AccesRefuse("Seul le propriétaire du matériel peut clôturer ce prêt")
+        if reservation.statut != "active":
+            raise ConflitMetier("Seule une réservation active peut être clôturée")
+        reservation.statut = "terminee"
         return self.reservations.save(reservation)
