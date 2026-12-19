@@ -23,6 +23,41 @@ def test_lister_items_anonyme(client: TestClient, item_velo: Item) -> None:
     assert [item["id"] for item in response.json()] == [item_velo.id]
 
 
+def test_ac_03_1_filtre_retourne_uniquement_la_categorie_demandee(
+    client_alice: TestClient, item_velo: Item
+) -> None:
+    autre_categorie = client_alice.post("/items", json=VELO)
+    assert autre_categorie.status_code == 201
+
+    response = client_alice.get("/items?categorie=sport")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == [autre_categorie.json()["id"]]
+    assert all(item["categorie"] == "sport" for item in response.json())
+
+
+def test_ac_03_5_liste_sans_filtre_conserve_tous_les_items(
+    client_alice: TestClient, item_velo: Item
+) -> None:
+    autre_categorie = client_alice.post("/items", json=VELO)
+    assert autre_categorie.status_code == 201
+
+    response = client_alice.get("/items")
+
+    assert response.status_code == 200
+    assert {item["id"] for item in response.json()} == {
+        item_velo.id,
+        autre_categorie.json()["id"],
+    }
+
+
+def test_ac_03_6_filtre_categorie_invalide_refuse(client: TestClient) -> None:
+    response = client.get("/items?categorie=musique")
+
+    assert response.status_code == 422
+    assert response.json()["detail"]
+
+
 def test_consulter_item_anonyme(client: TestClient, item_velo: Item) -> None:
     response = client.get(f"/items/{item_velo.id}")
 
