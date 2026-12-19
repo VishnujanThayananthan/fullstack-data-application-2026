@@ -15,11 +15,24 @@
   <dd>{{ "Disponible" if item.disponible else "Indisponible" }}</dd>
 </dl>
 
+<h2>Réputation</h2>
+{% if item.nombre_avis %}
+  <p>Note moyenne : {{ item.note_moyenne }}/5 ({{ item.nombre_avis }} avis)</p>
+{% else %}
+  <p>Aucun avis pour l'instant</p>
+{% endif %}
+
 {% if request.query_params.get("reservation") == "ok" %}
   <p class="alerte alerte-succes">Votre réservation est enregistrée.</p>
 {% endif %}
 {% if request.query_params.get("annulation") == "ok" %}
   <p class="alerte alerte-succes">La réservation a été annulée.</p>
+{% endif %}
+{% if request.query_params.get("cloture") == "ok" %}
+  <p class="alerte alerte-succes">La réservation a été clôturée.</p>
+{% endif %}
+{% if request.query_params.get("avis") == "ok" %}
+  <p class="alerte alerte-succes">Votre avis a été enregistré.</p>
 {% endif %}
 {% if erreurs %}
   <div class="alerte alerte-erreur">
@@ -47,6 +60,28 @@
                 <input type="hidden" name="statut" value="annulee">
                 <input type="hidden" name="item_id" value="{{ item.id }}">
                 <button type="submit">Annuler</button>
+              </form>
+            {% endif %}
+            {% if r.statut == "active" %}
+              <form method="post" action="/reservations/{{ r.id }}/cloture">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit">Clôturer</button>
+              </form>
+            {% elif r.statut == "terminee" %}
+              <form method="post" action="/reservations/{{ r.id }}/avis">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <label for="note-{{ r.id }}">Note</label>
+                <select id="note-{{ r.id }}" name="note" required>
+                  {% for valeur in range(1, 6) %}
+                    <option value="{{ valeur }}"
+                      {% if saisie_avis and saisie_avis.note == valeur %}selected{% endif %}>
+                      {{ valeur }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <label for="commentaire-{{ r.id }}">Commentaire (facultatif)</label>
+                <textarea id="commentaire-{{ r.id }}" name="commentaire" maxlength="500">{{ saisie_avis.commentaire if saisie_avis else '' }}</textarea>
+                <button type="submit">Laisser un avis</button>
               </form>
             {% endif %}
           </td>
