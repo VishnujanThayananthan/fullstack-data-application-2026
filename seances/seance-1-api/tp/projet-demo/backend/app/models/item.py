@@ -22,6 +22,10 @@ class Item(Base):
     __tablename__ = "items"
     __table_args__ = (
         CheckConstraint("tarif_jour  > 0", name="tarif_jour_positif"),
+        CheckConstraint(
+            "categorie IN ('bricolage', 'sport', 'high-tech', 'cuisine', 'jardin', 'autre')",
+            name="ck_items_categorie_valide",
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -30,6 +34,9 @@ class Item(Base):
     )
     titre: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
+    categorie: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="autre"
+    )
     tarif_jour : Mapped[Decimal] = mapped_column(Numeric(8, 2), nullable=False)
     disponible: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=text("true")
