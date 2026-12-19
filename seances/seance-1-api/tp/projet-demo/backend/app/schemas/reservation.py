@@ -5,10 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ReservationCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+    # Pas de borrower_id : l'emprunteur vient du jeton, jamais du corps de la requête.
     item_id: int = Field(ge=1)
-    borrower_id: int = Field(ge=1)  # TODO séance 5 : viendra du jeton
     date_debut: date
     date_fin: date
 
@@ -17,7 +15,6 @@ class ReservationCreate(BaseModel):
         if self.date_fin <= self.date_debut:
             raise ValueError("date_fin doit être strictement supérieure à date_debut")
         return self
-
 
 class ReservationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")

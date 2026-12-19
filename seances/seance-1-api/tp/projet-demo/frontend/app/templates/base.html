@@ -7,14 +7,22 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <header>
-        <nav>
-            <a href="/items">GearShare</a>
-        </nav>
-    </header>
+<header>
+    <nav>
+        <a href="/items">GearShare</a>
+        {% if request.cookies.get("access_token") %}
+        <form method="post" action="/deconnexion" style="display:inline">
+            <button type="submit">Se déconnecter</button>
+        </form>
+        {% else %}
+        <a href="/connexion">Se connecter</a>
+        <a href="/inscription">Créer un compte</a>
+        {% endif %}
+    </nav>
+</header>
 
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+<main>
+    {% block content %}{% endblock %}
+</main>
 </body>
 </html>

@@ -2,9 +2,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import AccesRefuse, ConflitMetier, DomainError, RessourceIntrouvable
-from app.routers import items, reservations
+from app.routers import items, reservations, auth
+from app.core.exceptions import (
+    AccesRefuse,
+    ConflitMetier,
+    DomainError,
+    EmailDejaUtilise,
+    RessourceIntrouvable,
+)
 
 app = FastAPI(title="GearShare API", version="0.2.0")
+app.include_router(items.router)
+app.include_router(reservations.router)
+app.include_router(auth.router)
 app.include_router(items.router)
 app.include_router(reservations.router)
 
@@ -12,6 +22,7 @@ STATUS_PAR_EXCEPTION: dict[type[DomainError], int] = {
     RessourceIntrouvable: 404,
     ConflitMetier: 409,
     AccesRefuse: 403,
+    EmailDejaUtilise: 409,
 }
 
 
