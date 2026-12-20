@@ -62,4 +62,3 @@ Le TP 5 et les étapes 1 à 3 de la feature avis ont été commités en une fois
 d'avis, puis toute la feature catégories, ont été commitées étape par étape.
 
 ---
----

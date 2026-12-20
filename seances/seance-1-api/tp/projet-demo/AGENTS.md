@@ -1,7 +1,7 @@
 # AGENTS.md — GearShare
 
 Application de prêt de matériel entre étudiants.
-Stack : FastAPI, SQLAlchemy 2.0, PostgreSQL 16, Alembic, Jinja2, Docker Compose.
+Stack : FastAPI, SQLAlchemy 2.0, PostgreSQL 17, Alembic, Jinja2, Docker Compose.
 
 ## Arborescence
 - `backend/app/routers/` : HTTP uniquement (schémas, codes de statut, `CurrentUser`)
