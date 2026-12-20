@@ -49,12 +49,15 @@ class ItemRepository:
         limit: int = 20,
         q: str | None = None,
         disponible: bool | None = None,
+        categorie: str | None = None,
     ) -> list[Item]:
         stmt = select(Item).options(selectinload(Item.owner))
         if q:
             stmt = stmt.where(Item.titre.ilike(f"%{q}%"))
         if disponible is not None:
             stmt = stmt.where(Item.disponible == disponible)
+        if categorie is not None:
+            stmt = stmt.where(Item.categorie == categorie)
         stmt = stmt.order_by(Item.id).offset(skip).limit(limit)
         return list(self.db.scalars(stmt))
 

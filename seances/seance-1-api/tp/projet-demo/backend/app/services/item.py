@@ -4,6 +4,7 @@ from app.core.exceptions import AccesRefuse, RessourceIntrouvable
 from app.models.item import Item
 from app.repositories.item import ItemRepository
 from app.repositories.user import UserRepository
+from app.schemas.item import Categorie
 
 
 class ItemService:
@@ -30,8 +31,15 @@ class ItemService:
         limit: int = 20,
         q: str | None = None,
         disponible: bool | None = None,
+        categorie: Categorie | None = None,
     ) -> list[Item]:
-        return self.items.list(skip=skip, limit=limit, q=q, disponible=disponible)
+        return self.items.list(
+            skip=skip,
+            limit=limit,
+            q=q,
+            disponible=disponible,
+            categorie=categorie,
+        )
 
     def create(self, data: dict[str, Any]) -> Item:
         if self.users.get(data["owner_id"]) is None:

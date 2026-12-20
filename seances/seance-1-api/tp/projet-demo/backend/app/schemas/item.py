@@ -1,12 +1,18 @@
 from decimal import Decimal
+from typing import Literal
+
 from app.schemas.user import UserSummary
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+Categorie = Literal["bricolage", "sport", "high-tech", "cuisine", "jardin", "autre"]
 
 
 class ItemCreate(BaseModel):
     # Pas de owner_id : le propriétaire vient du jeton, jamais du corps de la requête.
     titre: str = Field(min_length=3, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
+    categorie: Categorie
     tarif_jour: Decimal = Field(gt=0, max_digits=8, decimal_places=2)
     disponible: bool = True
 
@@ -16,8 +22,16 @@ class ItemUpdate(BaseModel):
 
     titre: str | None = Field(default=None, min_length=3, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
+    categorie: Categorie | None = None
     tarif_jour: Decimal | None = Field(default=None, gt=0, max_digits=8, decimal_places=2)
     disponible: bool | None = None
+
+    @field_validator("categorie", mode="before")
+    @classmethod
+    def categorie_non_nulle(cls, valeur: object) -> object:
+        if valeur is None:
+            raise ValueError("La catégorie ne peut pas être nulle")
+        return valeur
 
 
 class ItemRead(BaseModel):
@@ -27,6 +41,7 @@ class ItemRead(BaseModel):
     owner_id: int
     titre: str
     description: str | None
+    categorie: Categorie
     tarif_jour: Decimal
     disponible: bool
     owner: UserSummary
