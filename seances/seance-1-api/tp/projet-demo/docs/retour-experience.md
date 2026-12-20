@@ -3,6 +3,7 @@
 
 
 Outils : GitHub Copilot (agent dans PyCharm) et Claude (chat). Projet réalisé seul.
+J'ai utilisé Claude (chat) comme assistant tout au long du projet : explications, relecture de mes fiches et plans, code des étapes 1 à 3 de la feature avis, et aide à la rédaction des documents. Copilot a produit le reste du code, sous ma validation (diffs relus, tests lancés, recette).
 
 
 
