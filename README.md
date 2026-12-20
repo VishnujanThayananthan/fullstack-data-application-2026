@@ -1,77 +1,61 @@
-# Fullstack data application — API, données et pilotage d'agent
+# GearShare — projet Fullstack data application (E5)
 
-Bienvenue dans ce module de dernière année (E5) — cours et TD.
+Projet réalisé **seul** par Vishnujan Thayananthan.
 
-Vous allez construire une application fullstack (backend **FastAPI**, frontend Python séparé,
-**PostgreSQL**, **Docker**) et apprendre à la construire **avec un agent de code** — **GitHub
-Copilot** — sans jamais perdre la maîtrise de ce qu'il produit.
+Ce dépôt est mon fork du dépôt du cours. Le projet évalué se trouve dans
+**`seances/seance-1-api/tp/projet-demo/`**.
 
-👉 **Commencez par [PRESENTATION.md](PRESENTATION.md)** : la présentation complète du module, ce
-qu'on y fait, comment on est évalué, et comment travailler.
+## Démarrer le projet
 
-## Ce que vous allez apprendre
+Depuis `seances/seance-1-api/tp/projet-demo/` :
 
-**Côté technique**
+```bash
+cp .env.example .env        # PowerShell : Copy-Item .env.example .env
+# Remplacer JWT_SECRET dans .env par une valeur aléatoire :
+#   python -c "import secrets; print(secrets.token_hex(32))"
+docker compose up -d --build
+```
 
-- concevoir une API REST avec FastAPI : routes, validation Pydantic, codes HTTP, documentation auto ;
-- modéliser un schéma relationnel PostgreSQL correct et écrire le SQL correspondant ;
-- structurer une application en couches avec SQLAlchemy et des migrations versionnées ;
-- implémenter une authentification JWT et des autorisations ;
-- écrire des tests pytest couvrant les cas nominaux **et** les cas d'erreur ;
-- conteneuriser l'application avec Docker Compose et vérifier lint, tests et build avant chaque
-  PR.
+- Frontend : http://localhost:8080
+- API et documentation : http://localhost:8000/docs
+- Tests : `docker compose run --rm backend pytest`
 
-**Côté agentic**
+La base de test `gearshare_test` est créée automatiquement au premier démarrage
+(`db/init/01-base-de-test.sql`). Sur un ancien volume, repartir d'une base neuve avec
+`docker compose down -v` (efface les données).
 
-- spécifier une feature de façon qu'un agent puisse réellement l'exécuter ;
-- configurer un projet pour un agent (`.github/copilot-instructions.md`, conventions) ;
-- valider un plan avant d'implémenter ;
-- **reviewer du code généré** : schéma faux, migration destructrice, autorisation oubliée, test
-  qui ne teste rien ;
-- travailler en équipe : branches, pull requests, code review.
+## Stack
 
-## Avant la séance 1 : mise à niveau Docker (optionnelle)
+FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 17, frontend FastAPI + Jinja2 séparé
+(il ne parle au backend que par l'API REST), authentification JWT, pytest, Docker Compose
+(db, migrate, backend, frontend).
 
-Si vous n'avez jamais utilisé Docker, faites en autonomie la
-[séance 0 — Docker : histoire et fondamentaux](seances/seance-0-docker) : histoire du déploiement
-logiciel, terminologie, Dockerfile, et un TP jusqu'à Docker Compose.
+## Les fonctionnalités
 
-## Organisation
+| Feature | Origine | Documents | PR |
+|---|---|---|---|
+| Objets, réservations, comptes, authentification JWT | Socle (TP 1 à 5) | — | — |
+| Avis sur les prêts terminés et réputation sur l'annonce | TP 6 | [fiche](seances/seance-1-api/tp/projet-demo/docs/features/avis/fiche.md), [plan](seances/seance-1-api/tp/projet-demo/docs/features/avis/plan.md), [revue](seances/seance-1-api/tp/projet-demo/docs/features/avis/revue.md) | #… |
+| Catégories des objets et filtre sur la liste | Projet (ma feature) | [fiche](seances/seance-1-api/tp/projet-demo/docs/features/categories/fiche.md), [plan](seances/seance-1-api/tp/projet-demo/docs/features/categories/plan.md), [revue](seances/seance-1-api/tp/projet-demo/docs/features/categories/revue.md) | #… |
 
-| # | Séance | Cours | TP |
-|---|--------|-------|----|
-| 0 | [Docker : histoire et fondamentaux](seances/seance-0-docker) *(optionnelle, en autonomie)* | [cours](seances/seance-0-docker/cours) | [tp](seances/seance-0-docker/tp) |
-| 1 | [Les API et FastAPI](seances/seance-1-api) | [cours](seances/seance-1-api/cours) | [tp](seances/seance-1-api/tp) |
-| 2 | [Tester une API](seances/seance-2-tests) | [cours](seances/seance-2-tests/cours) | [tp](seances/seance-2-tests/tp) |
-| 3 | [PostgreSQL et le modèle relationnel](seances/seance-3-database) | [cours](seances/seance-3-database/cours) | [tp](seances/seance-3-database/tp) |
-| 4 | [L'application web en couches](seances/seance-4-webapp) | [cours](seances/seance-4-webapp/cours) | [tp](seances/seance-4-webapp/tp) |
-| 5 | [Authentification et autorisation](seances/seance-5-authentification) | [cours](seances/seance-5-authentification/cours) | [tp](seances/seance-5-authentification/tp) |
-| 6 | [Fondations agentic](seances/seance-6-fondations-agentic) | [cours](seances/seance-6-fondations-agentic/cours) | [tp](seances/seance-6-fondations-agentic/tp) |
-| 7 | [Le flow complet d'une feature](seances/seance-7-dev-agentic) | [cours](seances/seance-7-dev-agentic/cours) | [tp](seances/seance-7-dev-agentic/tp) |
+Chaque feature suit le flow de la séance 6 : fiche → plan validé → implémentation avec
+l'agent → revue → pull request → merge. Chaque critère d'acceptation a un test
+`test_ac_<story>_<critère>_...`.
 
-Chaque séance se partage entre cours et TP — la séance 6 est plus dense.
+## Travail avec l'agent
 
-Le TP n'est pas un exercice d'application : c'est là que vous construisez votre projet. À la fin
-de la séance 7, l'essentiel de votre application existe.
+- Instructions du projet : `projet-demo/AGENTS.md`
+- Skill `fiche-feature` et agents `planificateur` et `relecteur` : `projet-demo/.github/`
+- Outils : GitHub Copilot (dans PyCharm) et Claude (chat).
+- Retour d'expérience : [`docs/retour-experience.md`](seances/seance-1-api/tp/projet-demo/docs/retour-experience.md)
 
-## Le projet
+Comme je travaille seul, chaque PR est relue par l'agent **relecteur** (lecture seule,
+conversation neuve), puis par moi. Les décisions sont dans les fichiers `revue.md`.
 
-- [Sujet du projet](projet/sujet.md) — GearShare, identique pour tous les groupes
-- [Grille d'évaluation](projet/grille-evaluation.md)
+## Historique du dépôt
 
-## Templates réutilisables
+Le TP 5 et les étapes 1 à 3 de la feature avis ont été commités en une fois, le
+19 décembre, parce que j'avais oublié de commiter au fur et à mesure. Les étapes 4 et 5
+d'avis, puis toute la feature catégories, ont été commitées étape par étape.
 
-À copier et adapter dans votre propre dépôt de projet :
-
-- [Exemple d'instructions projet pour l'agent](templates/claude-md-example.md)
-- [Checklist code review](templates/checklist-code-review.md)
-- [Template de PRD](templates/prd-template.md)
-
-## Ce que vous devez avoir avant la séance 1
-
-- Un compte GitHub avec **GitHub Education** activé (Copilot gratuit).
-- Git, Docker Desktop, et VS Code (ou PyCharm) installés.
-- Les bases : Python, HTTP/REST, SQL, Git.
-
-Suivez [OUTILS.md](OUTILS.md) pour la procédure d'installation détaillée, à faire **avant** le
-premier cours.
+---
