@@ -21,7 +21,10 @@
   <button type="submit">Filtrer</button>
 </form>
 
-{% if items %}
+{% if erreur_filtre %}
+  <p>{{ erreur_filtre }}</p>
+  <p><a href="/items">Toutes les catégories</a></p>
+{% elif items %}
   <table>
     <thead>
       <tr><th>Objet</th><th>Catégorie</th><th>Tarif / jour</th><th>Statut</th></tr>
