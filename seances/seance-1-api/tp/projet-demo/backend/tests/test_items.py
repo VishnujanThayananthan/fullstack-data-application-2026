@@ -337,4 +337,21 @@ def test_base_refuse_categorie_hors_liste(db: Session, alice: User) -> None:
                 "tarif_jour": 1,
                 "categorie": "musique",
             },
+
+
+
         )
+
+
+
+
+# --- Revue : un champ obligatoire mis à null donne 422, pas 500 ----------------
+
+
+@pytest.mark.parametrize("champ", ["titre", "tarif_jour", "disponible"])
+def test_modifier_item_champ_obligatoire_a_null_refuse(
+    client_alice: TestClient, item_velo: Item, champ: str
+) -> None:
+    response = client_alice.patch(f"/items/{item_velo.id}", json={champ: None})
+
+    assert response.status_code == 422

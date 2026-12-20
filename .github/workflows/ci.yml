@@ -1,0 +1,31 @@
+# Vérifie à chaque push et chaque PR : démarrage « du premier coup » et tests.
+name: CI GearShare
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: seances/seance-1-api/tp/projet-demo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Démarrage comme la prof (cp .env.example .env)
+        run: |
+          cp .env.example .env
+          docker compose up -d --build
+
+      - name: Tests
+        run: docker compose run --rm backend pytest
+
+      - name: Migrations cohérentes avec les modèles
+        run: docker compose run --rm backend alembic check
+
+      - name: Arrêt
+        if: always()
+        run: docker compose down -v

@@ -191,3 +191,32 @@ def test_ac_01_5_cloture_d_une_reservation_inexistante_refusee(
     response = client_alice.post("/reservations/999999/cloture")
 
     assert response.status_code == 404
+
+# --- Lecture : seulement l'emprunteur et le propriétaire de l'objet -------------
+
+def test_consulter_reservation_par_le_proprietaire(
+    client_alice: TestClient, resa_de_bob: Reservation
+) -> None:
+    assert client_alice.get(f"/reservations/{resa_de_bob.id}").status_code == 200
+
+
+def test_consulter_reservation_d_un_autre_refuse(
+    client_carol: TestClient, resa_de_bob: Reservation
+) -> None:
+    # Carol n'est ni l'emprunteuse ni la propriétaire
+    assert client_carol.get(f"/reservations/{resa_de_bob.id}").status_code == 403
+
+
+def test_lister_reservations_ne_montre_pas_celles_des_autres(
+    client_carol: TestClient, item_velo: Item, resa_de_bob: Reservation
+) -> None:
+    assert client_carol.get("/reservations").json() == []
+    assert client_carol.get("/reservations", params={"item_id": item_velo.id}).json() == []
+
+
+def test_lister_reservations_proprietaire_voit_celles_de_son_objet(
+    client_alice: TestClient, item_velo: Item, resa_de_bob: Reservation
+) -> None:
+    response = client_alice.get("/reservations", params={"item_id": item_velo.id})
+
+    assert [r["id"] for r in response.json()] == [resa_de_bob.id]
