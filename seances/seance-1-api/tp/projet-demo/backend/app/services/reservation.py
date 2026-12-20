@@ -24,14 +24,28 @@ class ReservationService:
             raise RessourceIntrouvable(f"Réservation {reservation_id} introuvable")
         return reservation
 
+    def lire(self, reservation_id: int, *, current_user_id: int) -> Reservation:
+        """Lecture d'une réservation : réservée à l'emprunteur et au propriétaire de l'objet."""
+        reservation = self.get(reservation_id)
+        if current_user_id not in (reservation.borrower_id, reservation.item.owner_id):
+            raise AccesRefuse("Vous ne pouvez pas consulter cette réservation")
+        return reservation
+
     def list(
-        self, *, item_id: int | None = None, skip: int = 0, limit: int = 20
+        self,
+        *,
+        current_user_id: int,
+        item_id: int | None = None,
+        skip: int = 0,
+        limit: int = 20,
     ) -> list[Reservation]:
-        return self.reservations.list(item_id=item_id, skip=skip, limit=limit)
+        return self.reservations.list(
+            visible_pour=current_user_id, item_id=item_id, skip=skip, limit=limit
+        )
 
     def creer(self, *, item_id: int, borrower_id: int, debut: date, fin: date) -> Reservation:
         item = self.items.get(item_id)
-        if item is None: # l'item doit exister
+        if item is None:  # l'item doit exister
             raise RessourceIntrouvable(f"Item {item_id} introuvable")
         if self.users.get(borrower_id) is None:
             raise RessourceIntrouvable(f"Utilisateur {borrower_id} introuvable")
@@ -48,6 +62,7 @@ class ReservationService:
                 statut="active",
             )
         )
+
     def annuler(self, reservation_id: int, *, current_user_id: int) -> Reservation:
         reservation = self.get(reservation_id)
         if current_user_id not in (reservation.borrower_id, reservation.item.owner_id):
@@ -56,7 +71,6 @@ class ReservationService:
             raise ConflitMetier("Cette réservation est déjà annulée ou terminée")
         reservation.statut = "annulee"
         return self.reservations.save(reservation)
-
 
     def cloturer(self, reservation_id: int, *, current_user_id: int) -> Reservation:
         """Le propriétaire du matériel marque une réservation active comme terminée."""

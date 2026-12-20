@@ -26,11 +26,12 @@ class ItemUpdate(BaseModel):
     tarif_jour: Decimal | None = Field(default=None, gt=0, max_digits=8, decimal_places=2)
     disponible: bool | None = None
 
-    @field_validator("categorie", mode="before")
+    @field_validator("titre", "categorie", "tarif_jour", "disponible", mode="before")
     @classmethod
-    def categorie_non_nulle(cls, valeur: object) -> object:
+    def champ_non_nul(cls, valeur: object) -> object:
+        # Ces colonnes sont NOT NULL en base : on peut les omettre, mais pas les mettre à null.
         if valeur is None:
-            raise ValueError("La catégorie ne peut pas être nulle")
+            raise ValueError("Ce champ ne peut pas être nul")
         return valeur
 
 

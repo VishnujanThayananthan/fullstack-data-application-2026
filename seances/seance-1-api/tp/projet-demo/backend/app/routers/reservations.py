@@ -52,15 +52,15 @@ def list_reservations(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
 ) -> list[Reservation]:
-    return service.list(item_id=item_id, skip=skip, limit=limit)
-
+    return service.list(
+        current_user_id=current_user.id, item_id=item_id, skip=skip, limit=limit
+    )
 
 @router.get("/{reservation_id}", response_model=ReservationRead)
 def get_reservation(
     reservation_id: int, service: ReservationServiceDep, current_user: CurrentUser
 ) -> Reservation:
-    return service.get(reservation_id)
-
+    return service.lire(reservation_id, current_user_id=current_user.id)
 
 @router.patch("/{reservation_id}", response_model=ReservationRead)
 def update_reservation(
